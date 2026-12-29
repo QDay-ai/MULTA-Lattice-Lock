@@ -80,7 +80,7 @@ var ms=Date.now()-started,score=QD.score(root,sol,ms,hints),all=store.get('runs'
 all.push({playerId:player,challengeId:root.id,version:root.version,solution:sol,ms:ms,score:score,verified:false});store.set('runs',all.slice(-100));
 if(!elite&&root.tier)store.set('skill:'+type,QD.adapt(root.tier,ms,hints,P.A?0:ans.length-P.par));
 done=true;draw();history();say('Checked locally (unverified). '+Math.round(ms/1000)+'s, score '+score+'.','good')}
-function history(){var r=(store.get('runs')||[]).filter(function(x){return x.challengeId===root.id);$('local').textContent='This device: '+r.length+' solve(s), best '+r.reduce(function(a,x){return Math.max(a,x.score)},0)}
+function history(){var r=(store.get('runs')||[]).filter(function(x){return x.challengeId===root.id});$('local').textContent='This device: '+r.length+' solve(s), best '+r.reduce(function(a,x){return Math.max(a,x.score)},0)}
 TYPES.forEach(function(t){var b=document.createElement('button');b.className='hex';b.dataset.t=t[0];b.title=t[2];b.setAttribute('aria-label',t[2]);b.innerHTML=hex(t[1]);b.onclick=function(){type=t[0];gm=type==='ELITE'?'elite':'daily';load(gm)};$('types').appendChild(b)});
 var drag=false,seen=-1;
 function cellAt(e){var el=document.elementFromPoint(e.clientX,e.clientY);el=el&&el.closest('.c');return el?Array.prototype.indexOf.call($('board').children,el):-1}
