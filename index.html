@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Q-DAY: Lattice Lock v0.2</title>
+<title>MULTA: Lattice Lock v0.2</title>
 <style>
 :root{--c:#00f5d4;--r:#ff2a5f;--d:#0b4a42;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -38,7 +38,7 @@ textarea{width:100%;background:#000;color:var(--c);border:1px solid var(--d);fon
 </head>
 <body>
 <main>
-<div class="row"><b>Q-DAY: Lattice Lock</b><button id="snd">Sound on</button></div>
+<div class="row"><b>MULTA: Lattice Lock</b><button id="snd">Sound on</button></div>
 <div class="row" id="tiers"></div>
 <div id="seed"></div>
 <div><div class="row"><span>LATTICE LOCK PROGRESS</span><span id="pct"></span></div><div id="bar"><div id="fill"></div></div></div>
@@ -154,7 +154,7 @@ function win(){
  running=false;done=true;[523,659,784,1047].forEach((f,i)=>tone(f,.5,'triangle',i*.09));
  const steps=path.length-1,f=used/P.time;
  const rank=steps===P.best&&!undos&&!hits&&f<=.5?'S':steps<=P.best+4&&undos<=2&&f<=.75?'A':'B';
- const text=`Q-DAY: Lattice Lock\nSeed: ${P.seed}\nTier: ${P.name}\nRank: ${rank}\nSteps: ${steps} (optimal ${P.best})\nTime: ${used.toFixed(1)}s\nUndos: ${undos}`;
+ const text=`MULTA: Lattice Lock\nSeed: ${P.seed}\nTier: ${P.name}\nRank: ${rank}\nSteps: ${steps} (optimal ${P.best})\nTime: ${used.toFixed(1)}s\nUndos: ${undos}`;
  show(`<h2>GRID SECURED</h2><h1>Rank ${rank}</h1><textarea id="st" rows="7" readonly></textarea><button id="copy">Copy summary</button><button id="again">Replay seed</button>`);
  $('st').value=text;$('again').onclick=load;
  $('copy').onclick=async()=>{
