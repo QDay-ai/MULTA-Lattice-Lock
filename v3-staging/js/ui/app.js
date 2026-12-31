@@ -107,6 +107,9 @@ var side=document.querySelectorAll('.side .hex');
   :m[0]==='me'?function(){if(!QD_API){var r=store.get('runs')||[];return panel('LOCAL PROFILE (this device)\n'+player+'\nSolves: '+r.length+'\nBest score: '+r.reduce(function(n,x){return Math.max(n,x.score)},0)+'\n\nRanks and badges need the backend.')}online('me',{},false,function(v){return v.playerId+'\nCompleted '+v.completed+' of '+v.attempts+' ('+v.accuracy+'%)\nRank #'+v.rank+'\nBest score '+(v.best_score||0)+'\nBest time '+(v.best_ms?(v.best_ms/1000).toFixed(1)+'s':'–')+'\nBadges: '+(v.badges.join(', ')||'none yet')+'\nSuggested next: '+v.recommended+'\n\nFastest solve per type:\n'+v.best.map(function(b){return b.type+' T'+b.tier+'  '+b.moves+' moves (par '+(b.par||'–')+')  '+(b.ms/1000).toFixed(1)+'s\n  '+b.solution}).join('\n')+'\n\nWeekly:\n'+v.weekly.map(function(w){return w.challenge.split(':')[2]+'  '+w.score}).join('\n')})}
   :function(){if(m[0]==='elite')type='ELITE';else if(type==='ELITE'||type==='NOISEX')type='L1';gm=m[0];load(gm)}});
 
+// Bind Weekly Arena by its explicit DOM id, not its position in the sidebar.
+$('weekly').onclick=function(e){if(e){e.preventDefault();e.stopPropagation()}gm='weekly';type='NOISE';load('weekly')};
+
 $('submit').onclick=submit;$('daily').onclick=function(){gm='daily';if(type==='NOISEX')type='L1';load(gm)};$('practice').onclick=function(){load('practice')};
 setInterval(function(){if(!started||done)return;var s=Math.floor((Date.now()-started)/1000);$('time').textContent=s+'s';if(root.timeLimit&&s>=root.timeLimit){done=true;draw();say('Time is up. Choose a challenge to retry.','bad')}},500);
 Array.prototype.forEach.call(document.querySelectorAll('[data-open]'),function(el){el.onclick=function(){$(el.getAttribute('data-open')).hidden=false}});
