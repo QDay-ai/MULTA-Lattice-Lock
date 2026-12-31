@@ -15,8 +15,10 @@ function human(){if(!window.QD_TURNSTILE)return Promise.resolve();return new Pro
  s.onload=function(){var d=document.createElement('div');d.className='pop';document.body.appendChild(d);turnstile.render(d,{sitekey:QD_TURNSTILE,callback:function(t){d.remove();ok(t)}})};document.head.appendChild(s)})}
 function api(path,body,get){var key=store.get('key');
  var ready=key||get?Promise.resolve(key):human().then(function(t){return api('player',{turnstile:t},true)}).then(function(r){store.set('key',r.key);$('player').textContent=r.playerId;return r.key});
- return ready.then(function(k){var post=!get||path==='player';return fetch(QD_API+'/api/'+path,post?{method:'POST',cache:'no-store',headers:k?{Authorization:'Bearer '+k}:{},body:JSON.stringify(body)}:{cache:'no-store'})})
- .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error);return d})})}
+ return ready.then(function(k){
+  var post=!get||path==='player',opts=post?{method:'POST',cache:'no-store',headers:k?{Authorization:'Bearer '+k}:{},body:JSON.stringify(body)}:{cache:'no-store'};
+  return Promise.race([fetch(QD_API+'/api/'+path,opts),new Promise(function(ok,no){setTimeout(function(){no(new Error('Request timed out after 12 seconds: '+path))},12000)})]);
+ }).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d})})}
 function fail(e){busy=false;say(e.message,'bad')}
 function load(m){var id=++ticket,cfg=QD.mode(m,type,new Date());done=true;draw0();
  if(cfg.error)return say(cfg.error,'bad');
