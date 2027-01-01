@@ -26,7 +26,7 @@ function load(m){var id=++ticket,cfg=QD.mode(m,type,new Date());done=true;draw0(
  setTimeout(function(){if(id!==ticket)return;
   var issue;if(QD_API)issue=api('start',{type:type,mode:m,tier:level==='auto'&&m!=='practice'?2:level});else{var L=QD.levels[type],d=cfg.tier||(level==='auto'?(m==='practice'&&store.get('skill:'+type))||2:level),r=L.generate(type+'v1:'+(m==='daily'?'':m+':')+cfg.period+(type==='ELITE'?'':'@'+d));
    if(cfg.timeLimit)r.timeLimit=cfg.timeLimit;issue=Promise.resolve({root:r,puzzle:type==='ELITE'?L.stage(r,[]):r,stage:0})}
-  issue.then(function(v){if(id!==ticket)return;root=v.root;attempt=v.attempt;answers=new Array(v.stage);hints=0;done=false;busy=false;
+  issue.then(function(v){if(id!==ticket)return;root=v.root;attempt=v.attempt;if(QD_API&&v.ranked&&root.tier>=1&&root.tier<=4){level=root.tier;store.set('level',level);mark()}answers=new Array(v.stage);hints=0;done=false;busy=false;
    started=QD_API?v.started:root.timeLimit?Date.now():0;
    var name=(TYPES.filter(function(t){return t[0]===type})[0]||[0,0,'Deep Noise'])[2];
    $('challenge').textContent=m.toUpperCase()+' · '+name+(QD_API?v.ranked?' · ranked':' · unranked':' · local');
