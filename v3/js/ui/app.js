@@ -22,8 +22,7 @@ function load(m){var id=++ticket,cfg=QD.mode(m,type,new Date());done=true;draw0(
  if(cfg.error)return say(cfg.error,'bad');
  mode=m;type=cfg.type;say('Generating lattice…');$('daily').setAttribute('aria-pressed',m==='daily');
  setTimeout(function(){if(id!==ticket)return;
-  var issue;if(QD_API&&(store.get('key')||QD_TURNSTILE))issue=api('start',{type:type,mode:m,tier:level==='auto'&&m!=='practice'?2:level});else{if(QD_API){QD_API='';window.offline=true}var L=QD.levels[type],d=cfg.tier||(level==='auto'?(m==='practice'&&store.get('skill:'+type))||2:level),r=L.generate(type+'v1:'+(m==='daily'?'':m+':')+cfg.period+(type==='ELITE'?'':'@'+d));
-   if(cfg.timeLimit)r.timeLimit=cfg.timeLimit;issue=Promise.resolve({root:r,puzzle:type==='ELITE'?L.stage(r,[]):r,stage:0})}
+  var issue;try{if(QD_API&&(store.get('key')||QD_TURNSTILE))issue=api('start',{type:type,mode:m,tier:level==='auto'&&m!=='practice'?2:level});else{if(QD_API){QD_API='';window.offline=true}var L=QD.levels[type],d=cfg.tier||(level==='auto'?(m==='practice'&&store.get('skill:'+type))||2:level),r;try{r=L.generate(type+'v1:'+(m==='daily'?'':m+':')+cfg.period+(type==='ELITE'?'':'@'+d))}catch(genErr){r=L.generate(type+'v1:offline-recovery@1');window.offline=true}if(cfg.timeLimit)r.timeLimit=cfg.timeLimit;issue=Promise.resolve({root:r,puzzle:type==='ELITE'?L.stage(r,[]):r,stage:0})}}catch(startErr){say('Puzzle startup error: '+(startErr.message||'unknown error'),'bad');return}
   issue.then(function(v){if(id!==ticket)return;root=v.root;attempt=v.attempt;answers=new Array(v.stage);hints=0;done=false;busy=false;
    started=QD_API?v.started:root.timeLimit?Date.now():0;
    var name=(TYPES.filter(function(t){return t[0]===type})[0]||[0,0,'Deep Noise'])[2];
