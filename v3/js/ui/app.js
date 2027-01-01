@@ -22,7 +22,7 @@ function load(m){var id=++ticket,cfg=QD.mode(m,type,new Date());done=true;draw0(
  if(cfg.error)return say(cfg.error,'bad');
  mode=m;type=cfg.type;say('Generating lattice…');$('daily').setAttribute('aria-pressed',m==='daily');
  setTimeout(function(){if(id!==ticket)return;
-  var issue;if(QD_API)issue=api('start',{type:type,mode:m,tier:level==='auto'&&m!=='practice'?2:level});else{var L=QD.levels[type],d=cfg.tier||(level==='auto'?(m==='practice'&&store.get('skill:'+type))||2:level),r=L.generate(type+'v1:'+(m==='daily'?'':m+':')+cfg.period+(type==='ELITE'?'':'@'+d));
+  var issue;if(QD_API&&(store.get('key')||QD_TURNSTILE))issue=api('start',{type:type,mode:m,tier:level==='auto'&&m!=='practice'?2:level});else{var L=QD.levels[type],d=cfg.tier||(level==='auto'?(m==='practice'&&store.get('skill:'+type))||2:level),r=L.generate(type+'v1:'+(m==='daily'?'':m+':')+cfg.period+(type==='ELITE'?'':'@'+d));
    if(cfg.timeLimit)r.timeLimit=cfg.timeLimit;issue=Promise.resolve({root:r,puzzle:type==='ELITE'?L.stage(r,[]):r,stage:0})}
   issue.then(function(v){if(id!==ticket)return;root=v.root;attempt=v.attempt;answers=new Array(v.stage);hints=0;done=false;busy=false;
    started=QD_API?v.started:root.timeLimit?Date.now():0;
@@ -31,7 +31,7 @@ function load(m){var id=++ticket,cfg=QD.mode(m,type,new Date());done=true;draw0(
    Array.prototype.forEach.call($('types').children,function(b){b.setAttribute('aria-pressed',b.dataset.t===type)});
    $('time').textContent='0s';open(v.puzzle);if(window.offline)say('Server unreachable: playing locally, unverified.','bad')}).catch(function(e){
    // A network failure must never leave an empty board.
-   if(QD_API&&e instanceof TypeError){QD_API='';window.offline=true;return load(m)}fail(e)})},30)}
+   if(QD_API){var L=QD.levels[type],d=cfg.tier||(level==='auto'?(m==='practice'&&store.get('skill:'+type))||2:level),r=L.generate(type+'v1:'+(m==='daily'?'':m+':')+cfg.period+(type==='ELITE'?'':'@'+d));if(cfg.timeLimit)r.timeLimit=cfg.timeLimit;window.offline=true;root=r;attempt=null;answers=[];hints=0;done=false;busy=false;started=root.timeLimit?Date.now():0;open(type==='ELITE'?L.stage(r,[]):r);say('Local play only — server verification unavailable.','bad');return}fail(e)})},30)}
 function draw0(){$('submit').disabled=$('hint').disabled=$('undo').disabled=$('reset').disabled=true}
 function open(puzzle){P=puzzle;ans=initial();$('board').innerHTML='';$('alt').innerHTML='';$('trail').style.display=kind()==='grid'?'':'none';
  if(kind()==='grid')cells();
@@ -114,6 +114,6 @@ Array.prototype.forEach.call(document.querySelectorAll('.pop'),function(o){o.onc
  b.onclick=function(){level=n;store.set('level',n);mark();load(n==='auto'?'practice':gm)};$('tiers').appendChild(b)});
 function mark(){Array.prototype.forEach.call($('tiers').children,function(b,i){b.setAttribute('aria-pressed',[1,2,3,4,'auto'][i]===level)})}
 mark();load('daily');
-if(QD_API)api('health',null,true).catch(function(){say('Backend unreachable. Check js/config.js and ALLOWED_ORIGIN.','bad')});
+
 setTimeout(function(){if($('msg').textContent.indexOf('Generating')===0)say('Still loading. Reload the page; if it persists, send a screenshot.','bad')},15000);
 })();
