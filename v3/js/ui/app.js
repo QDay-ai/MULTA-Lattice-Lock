@@ -13,10 +13,10 @@ function path(){return[0].concat(ans)}
 var gm='daily',attempt=null,busy=false,level=store.get('level')||2;
 function human(){if(!window.QD_TURNSTILE)return Promise.resolve();return new Promise(function(ok,no){var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onerror=no;
  s.onload=function(){var d=document.createElement('div');d.className='pop';document.body.appendChild(d);turnstile.render(d,{sitekey:QD_TURNSTILE,callback:function(t){d.remove();ok(t)}})};document.head.appendChild(s)})}
-function api(path,body,get){var key=store.get('key');
+function api(path,body,get,retry){var key=store.get('key');
  var ready=key||get?Promise.resolve(key):human().then(function(t){return api('player',{turnstile:t},true)}).then(function(r){store.set('key',r.key);$('player').textContent=r.playerId;return r.key});
  return ready.then(function(k){var post=!get||path==='player';return fetch(QD_API+'/api/'+path,post?{method:'POST',cache:'no-store',headers:k?{Authorization:'Bearer '+k}:{},body:JSON.stringify(body)}:{cache:'no-store'})})
- .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error);return d})})}
+ .then(function(r){return r.json().then(function(d){if(r.status===401&&path!=='player'&&!retry){store.set('key',null);return api('player',{},true).then(function(p){store.set('key',p.key);$('player').textContent=p.playerId;return api(path,body,get,true)})}if(!r.ok)throw new Error(d.error);return d})})}
 function fail(e){busy=false;say(e.message,'bad')}
 function load(m){var id=++ticket,cfg=QD.mode(m,type,new Date());done=true;draw0();
  if(cfg.error)return say(cfg.error,'bad');
