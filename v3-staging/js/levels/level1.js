@@ -55,7 +55,7 @@
       var p = {
         id: seed, level: 'L1', version: 1, type: 'multi-key-lock', size: N, target: T,
         tier: d, mult: [1, 1.5, 2, 3][d - 1], keys: cells.slice(0, nk), shard: cells[nk], walls: cells.slice(nk + 1, nk + 1 + nw), limit: T,
-        objective: 'Reach T after collecting keys 1, 2, 3 in order.'
+        objective: 'Reach T after collecting all keys in order.'
       };
       var best = solve(p);
       if (best && best.length - 1 >= [10, 14, 14, 16][d - 1]) { p.par = best.length - 1; p.limit = p.par + [8, 6, 3, 1][d - 1]; return p; }
